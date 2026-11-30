@@ -1,0 +1,22 @@
+\begin{tabular}{@{}lclll@{}}\toprule state & cell & read & new state & write \\ \midrule
+\textsf{I0} & M & $f=\varnothing,\,p=0,\,o=0,\,b_2=0,\,b_3=0,\,t=\mathrm{B}$ & \textsf{Lo}$_{X,0}$ & $f=\mathrm{X},\,p=0,\,o=1,\,w=1$ \\
+\textsf{I0} & M & $f=\varnothing,\,p=0,\,o=0,\,b_2=0,\,b_3=1,\,t=\mathrm{B}$ & \textsf{Lo}$_{Y,0}$ & $f=\mathrm{Y},\,p=1,\,o=1,\,w=1$ \\
+\textsf{I0} & M & $f=\varnothing,\,p=0,\,o=0,\,b_2=1,\,b_3=0,\,t=\mathrm{B}$ & \textsf{Lo}$_{X,1}$ & $f=\mathrm{X},\,p=0,\,o=1,\,w=1$ \\
+\textsf{I0} & M & $f=\varnothing,\,p=0,\,o=0,\,b_2=1,\,b_3=1,\,t=\mathrm{B}$ & \textsf{Lo}$_{Y,1}$ & $f=\mathrm{Y},\,p=1,\,o=1,\,w=1$ \\
+\textsf{F}$_{1}$ & M & $o=1,\,c=0,\,\sigma=\mathrm{b},\,w=1$ & \textsf{Ap} & -- \\
+\textsf{F}$_{1}$ & M & $o=1,\,c\neq 0,\,\sigma=\mathrm{b},\,w=1$ & \textsf{X1} & -- \\
+\textsf{F}$_{2}$ & M & $o=1,\,c=0,\,w\neq 1$ & \textsf{Ap} & -- \\
+\textsf{F}$_{2}$ & M & $o=1,\,c\neq 0,\,w\neq 1$ & \textsf{X1} & -- \\
+\textsf{F}$_{2}$ & M & $o=1,\,c=0,\,w=1,\,\sigma\neq \mathrm{b}$ & \textsf{Ap} & -- \\
+\textsf{F}$_{2}$ & M & $o=1,\,c\neq 0,\,w=1,\,\sigma\neq \mathrm{b}$ & \textsf{X1} & -- \\
+\textsf{W}$_{0}$ & M & $w=0$ & \textsf{W}$_{0}$ & -- \\
+\textsf{W}$_{0}$ & M & $w=1,\,\sigma=\mathrm{b}$ & \textsf{Z} & $\sigma=\delta_0$ \\
+\textsf{W}$_{0}$ & M & $w=1,\,\sigma=\delta_0$ & \textsf{Y1} & $\sigma={*},\,w=0$ \\
+\textsf{W}$_{0}$ & M & $w=1,\,\sigma=\delta_1$ & \textsf{Y1} & $\sigma=\mathrm{y},\,w=0$ \\
+\textsf{W}$_{1}$ & M & $w=0$ & \textsf{W}$_{1}$ & -- \\
+\textsf{W}$_{1}$ & M & $w=1,\,\sigma=\mathrm{b}$ & \textsf{Z} & $\sigma=\delta_1$ \\
+\textsf{W}$_{1}$ & M & $w=1,\,\sigma=\delta_0$ & \textsf{Y1} & $\sigma=\mathrm{b},\,w=0$ \\
+\textsf{W}$_{1}$ & M & $w=1,\,\sigma=\delta_1$ & \textsf{Y1} & $\sigma=\mathrm{n},\,w=0$ \\
+\textsf{Y1} & M & $t=\mathrm{B}$ & \textsf{Z} & $w=1$ \\
+\textsf{Z} & M & $w=0$ & \textsf{Z} & -- \\
+\bottomrule\end{tabular}
