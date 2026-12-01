@@ -58,35 +58,40 @@ N.update(dimRawOne=f"{i1['local_dim']:,}", dimRawXor=f"{ix['local_dim']:,}", dim
 ctx = m1.closed_dimension()[0]; assert ctx == mx.closed_dimension()[0]
 closed = lambda nq2, nt: 2 * (57 + nq2) + ctx * nt + 32
 assert closed(2, 6) == c1[2] and closed(4, 12) == cx[2]
-N.update(nContexts=str(ctx), dimClosedMorita=f"{closed(24, 5):,}", dimSMdoubled=str(2 * (24 + 50) + 1 + 44))
+N.update(nContexts=str(ctx), dimSMdoubled=str(2 * (24 + 50) + 1 + 44))
 per_t = 8 * 2 * 3 * 2 * 2 * 2 * 4                                         # M-cell states per tape symbol
 assert i1['n_cells'] == 6 * per_t + 50 + 2 and i1['local_dim'] == 2 * 59 + 1 + i1['n_cells']
-N.update(perT=f"{per_t:,}", dimMorita=f"{2 * (1 + 56 + 24) + 1 + (4 + 1) * per_t + 52:,}")
+N.update(perT=f"{per_t:,}")
 d = R['1bit_u1_alpha0.1_gamma0.01']; e = R['1bit_u0_alpha0.1_gamma0.01']
 N.update(haltLimit=f"{d['A_mean'][-1]:.3f}", haltLimitStd=f"{d['A_std'][-1]:.3f}", haltLsix=f"{d['A_mean'][d['Ls'].index(10**6)]:.3f}",
          haltLseven=f"{d['A_mean'][d['Ls'].index(10**7)]:.3f}", ThMedian=f"{d['T_h_median']:.1e}".replace('e+0', r'\times 10^'),
          nohaltA=f"{R['1bit_u0_alpha0.1_gamma0.1']['A_mean'][-1]:.3f}", nohaltB=f"{R['1bit_u0_alpha0.1_gamma0.03']['A_mean'][-1]:.3f}",
          nohaltC=f"{e['A_mean'][-1]:.3f}", exactOkOne=f"{s.halt_probability_1bit(2/3, 0.01):.3f}", exactBadZero=f"{s.halt_probability_1bit(1/6, 0.01):.4f}",
-         obsOkOne=f"{d['halt_fraction']:.3f}", limitPred=f"{0.45 * d['halt_fraction']:.3f}",
+         obsOkOne=f"{d['halt_fraction']:.3f}",
          xorA=f"{R['xor_u01_alpha0.3_gamma0.004']['A_mean'][-1]:.2f}", xorAstd=f"{R['xor_u01_alpha0.3_gamma0.004']['A_std'][-1]:.2f}",
          xorB=f"{R['xor_u10_alpha0.3_gamma0.004']['A_mean'][-1]:.2f}", xorBstd=f"{R['xor_u10_alpha0.3_gamma0.004']['A_std'][-1]:.2f}",
          nBranch=str(d['seeds'] * d['samples_per_seed']), nBranchXor=str(R['xor_u01_alpha0.3_gamma0.004']['seeds'] * R['xor_u01_alpha0.3_gamma0.004']['samples_per_seed']))
 assert R['xor_u00_alpha0.3_gamma0.004']['halt_fraction'] == 0 and R['xor_u11_alpha0.3_gamma0.004']['halt_fraction'] == 0
 for ens, tag in (('full', 'Full'), ('reach', 'Reach')):
     v = [F[f'{ens}_L{L}'] for L in (8, 16, 32, 64)]
-    N.update({f'frag{tag}MeanLo': f"{min(x['mean'][0] for x in v):.1f}", f'frag{tag}MeanHi': f"{max(x['mean'][0] for x in v):.1f}",
-              f'frag{tag}LeFour': f"{100 * min(x['le4'][0] for x in v):.0f}", f'frag{tag}Max': f"{max(x['max_all_samples'] for x in v):,}",
-              f'frag{tag}BtwLo': f"{v[0]['between_n'][0]:.3f}", f'frag{tag}BtwHi': f"{v[-1]['between_n'][0]:.3f}"})
+    N.update({f'frag{tag}MeanLo': f"{min(x['mean'][0] for x in v):.1f}", f'frag{tag}MeanHi': f"{max(x['mean'][0] for x in v):.1f}"})
+    if ens == 'full':
+        N.update(fragFullLeFour=f"{100 * min(x['le4'][0] for x in v):.0f}", fragFullMax=f"{max(x['max_all_samples'] for x in v):,}",
+                 fragFullBtwLo=f"{v[0]['between_n'][0]:.3f}", fragFullBtwHi=f"{v[-1]['between_n'][0]:.3f}")
     assert all(x['median'][0] == 2 and x['capped'][0] == 0 for x in v)
     assert max(x['max_all_samples'] for x in v) < 1000
-N['fragSamples'] = "80,000"
+v = [F[f'clean_L{L}'] for L in (8, 16, 32, 64)]                           # cells restricted to A-cells and untouched M-cells
+assert all(0.49 < x['le4'][0] < 0.51 and x['capped'][0] == 0 for x in v)
+N.update(fragCleanLeFour=f"{100 * np.mean([x['le4'][0] for x in v]):.0f}", fragCleanMeanLo=f"{v[0]['mean'][0]:.0f}",
+         fragCleanMeanHi=f"{v[-1]['mean'][0]:,.0f}")
+N['fragSamples'] = f"{4 * 5 * 4000:,}"                                    # sizes x seeds x samples of run_fragments
 mu = s.Machine(s.TM2_MORITA); iu = mu.isometry_check(); cu = mu.closure()
 tu_all = (iu['n_cells'] - 52) // per_t; tu_reach = len({c[s.T] for c in cu[1] if c[0] == 'M'})
 assert iu['local_dim'] == 2 * (57 + 29) + 1 + per_t * tu_all + 52 and cu[2] == closed(29, tu_reach)
 ta, tb = s.tm1_table(), s.tm1_table(True)
 N.update(uniStates=str(iu['n_states']), uniCells=f"{iu['n_cells']:,}", uniRewrite=f"{iu['n_rewrite_rules']:,}", uniSwap=f"{iu['n_swap_rules']:,}",
          dimAllUni=f"{iu['local_dim']:,}", dimClosedUni=f"{cu[2]:,}", uniTAll=str(tu_all), uniTReach=str(tu_reach),
-         nRowsPairs=str(len(tb)), nRowsDiff=str(len([r for r in tb if r not in ta])), nQuint=str(len(s.URTM_RULES)))
+         nRowsPairs=str(len(tb)), nRowsDiff=str(len([r for r in tb if r not in ta])), nRowsOut=str(len([r for r in ta if r not in tb])), nQuint=str(len(s.URTM_RULES)))
 open('numbers.tex', 'w').write(''.join(f"\\newcommand{{\\{k}}}{{{v.replace(',', '{,}')}}}\n" for k, v in N.items()))
 
 # ---- Table: the decoder, row by row, straight from tm1_table()

@@ -813,6 +813,7 @@ def check_universal():
     for tape, h, steps, outcome in MORITA_TEST_RUNS:             # the test runs recorded in Morita's file
         t, q, got = tape.split(), 'begin', (None, None)
         for n in range(1, 10 ** 5):
+            assert h >= 0
             if h == len(t): t.append('b')
             r = URTM_RULES[(q, t[h])]; t[h] = r[0]
             if r[1] == 'Z': got = (n, r[2]); break
@@ -845,7 +846,7 @@ def check_universal():
             r = mach.step(ctrl, c, k)
             if r is None: break
             ctrl, k = r[0], r[1] % len(c); steps += 1; halted |= ctrl == 'r'
-            if steps < 2000: assert mach.preds(ctrl, c, k, info['inv0'], info['inv3']) == [prev]
+            assert mach.preds(ctrl, c, k, info['inv0'], info['inv3']) == [prev]
             prev = (ctrl, list(c), k); assert steps < 10 ** 6
         assert halted == (want is not None), (C, v, want, halted)
         n_nonhalt += not halted
